@@ -1,0 +1,93 @@
+{
+  "@version": "2.14.0",
+  "site": [
+    {
+      "@name": "http://staging.example.test",
+      "alerts": [
+        {
+          "pluginid": "40018", "name": "SQL Injection", "riskcode": "3", "cweid": "89",
+          "solution": "<p>Do not trust client-side input. Use parameterized queries.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/search?q=test", "method": "GET", "param": "q", "evidence": "SQL syntax error near '"},
+            {"uri": "http://staging.example.test/api/items?id=1", "method": "GET", "param": "id", "evidence": "unclosed quotation mark"}
+          ]
+        },
+        {
+          "pluginid": "40012", "name": "Cross Site Scripting (Reflected)", "riskcode": "3", "cweid": "79",
+          "solution": "<p>Validate all input and encode output.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/search?q=x", "method": "GET", "param": "q", "evidence": "<script>alert(1)</script>"},
+            {"uri": "http://staging.example.test/profile?name=x", "method": "GET", "param": "name", "evidence": "<img src=x onerror=alert(1)>"},
+            {"uri": "http://staging.example.test/help?topic=x", "method": "GET", "param": "topic", "evidence": "\"><svg onload=alert(1)>"}
+          ]
+        },
+        {
+          "pluginid": "10038", "name": "Content Security Policy (CSP) Header Not Set", "riskcode": "2", "cweid": "693",
+          "solution": "<p>Ensure that your web server sets the Content-Security-Policy header.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/", "method": "GET"},
+            {"uri": "http://staging.example.test/login", "method": "GET"},
+            {"uri": "http://staging.example.test/search", "method": "GET"},
+            {"uri": "http://staging.example.test/profile", "method": "GET"}
+          ]
+        },
+        {
+          "pluginid": "10020", "name": "Missing Anti-clickjacking Header", "riskcode": "2", "cweid": "1021",
+          "solution": "<p>Use X-Frame-Options or CSP frame-ancestors.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/", "method": "GET", "param": "x-frame-options"},
+            {"uri": "http://staging.example.test/login", "method": "GET", "param": "x-frame-options"},
+            {"uri": "http://staging.example.test/profile", "method": "GET", "param": "x-frame-options"}
+          ]
+        },
+        {
+          "pluginid": "10054", "name": "Cookie No HttpOnly Flag", "riskcode": "1", "cweid": "1004",
+          "solution": "<p>Ensure that the HttpOnly flag is set for all cookies.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/login", "method": "POST", "param": "session"},
+            {"uri": "http://staging.example.test/", "method": "GET", "param": "session"}
+          ]
+        },
+        {
+          "pluginid": "10036", "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field", "riskcode": "1", "cweid": "200",
+          "solution": "<p>Configure the web server to hide the version.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/", "method": "GET", "evidence": "Apache/2.2.15"},
+            {"uri": "http://staging.example.test/login", "method": "GET", "evidence": "Apache/2.2.15"},
+            {"uri": "http://staging.example.test/search", "method": "GET", "evidence": "Apache/2.2.15"},
+            {"uri": "http://staging.example.test/profile", "method": "GET", "evidence": "Apache/2.2.15"},
+            {"uri": "http://staging.example.test/help", "method": "GET", "evidence": "Apache/2.2.15"}
+          ]
+        },
+        {
+          "pluginid": "10033", "name": "Directory Browsing", "riskcode": "2", "cweid": "548",
+          "solution": "<p>Disable directory browsing.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/backup/", "method": "GET", "evidence": "Index of /backup"}
+          ]
+        },
+        {
+          "pluginid": "10027", "name": "Information Disclosure - Suspicious Comments", "riskcode": "0", "cweid": "200",
+          "solution": "<p>Remove comments that return information that may help an attacker.</p>",
+          "instances": [
+            {"uri": "http://staging.example.test/static/app.js", "method": "GET", "evidence": "TODO remove debug"},
+            {"uri": "http://staging.example.test/", "method": "GET", "evidence": "FIXME"}
+          ]
+        }
+      ]
+    },
+    {
+      "@name": "http://api.example.test",
+      "alerts": [
+        {
+          "pluginid": "10098", "name": "Cross-Domain Misconfiguration", "riskcode": "2", "cweid": "264",
+          "solution": "<p>Ensure that sensitive data is not available in an unauthenticated manner.</p>",
+          "instances": [
+            {"uri": "http://api.example.test/v1/status", "method": "GET", "evidence": "Access-Control-Allow-Origin: *"},
+            {"uri": "http://api.example.test/v1/items", "method": "GET", "evidence": "Access-Control-Allow-Origin: *"}
+          ]
+        }
+      ]
+    }
+  ]
+}
